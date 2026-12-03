@@ -20,6 +20,15 @@ window.addEventListener('keydown', e=>{
     festGameKey(k);
     return;
   }
+  /* 信箱 / 电视面板：E / Esc 关闭，其它键不穿透 */
+  if(window.mailOpen){
+    if(!e.repeat && (k === 'escape' || k === 'e')) mailClosePanel();
+    return;
+  }
+  if(window.tvOpen){
+    if(!e.repeat && (k === 'escape' || k === 'e')) tvClosePanel();
+    return;
+  }
   /* 农舍室内：只处理 Esc / E，移动由 updateFarmhouse 读 keys */
   if(window.farmhouseActive){
     if(k === 'h'){ if(!e.repeat) toggleIndoorDecor(); return; }
@@ -255,6 +264,7 @@ window.addEventListener('keydown', e=>{
         if(npcAsleepHere(n)) toast(n.name + '睡得正香，别吵醒他');   /* 第 25 轮：睡着的叫不醒 */
         else npcOpenDialog(n);
       }
+      else if(typeof mailboxNear === 'function' && mailboxNear()) mailboxInteract();   /* P0：农舍旁信箱 */
       else if(nearHouse()) enterFarmhouse();
       else if(nearShop()) toggleShop();
       else if(c){

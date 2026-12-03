@@ -44,6 +44,8 @@ import './systems/harvest-fx.js';
 import './systems/shop.js';
 import './systems/time.js';
 import './systems/sleep.js';
+import './systems/mail.js';
+import './systems/shipping.js';
 import './systems/weather.js';
 import './systems/input.js';
 import './systems/mine.js';

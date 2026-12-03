@@ -54,7 +54,8 @@ function buildDaySummary(){
     stamina: Math.ceil(typeof stamina === 'number' ? stamina : 0),
     staminaMax: typeof staminaMax === 'number' ? staminaMax : 0,
     stars: info ? info.stars : 0,
-    starsMax: info ? info.starsMax : (CONFIG.ENDGAME.RATING.STARS | 0)
+    starsMax: info ? info.starsMax : (CONFIG.ENDGAME.RATING.STARS | 0),
+    ship: (window.lastShipment && window.lastShipment.day === clock.day) ? window.lastShipment : null
   };
 }
 function daySumRender(d){
@@ -71,6 +72,11 @@ function daySumRender(d){
       ['⭐ 农场评级', (typeof ratingStarsText === 'function' ? ratingStarsText(d.stars) : String(d.stars))],
       ['⚡ 体力', d.stamina + '/' + d.staminaMax + ' → 明天回满']
     ];
+    if(d.ship && d.ship.total > 0){
+      const parts = (d.ship.items || []).map(x => (x.name || x.id) + '×' + x.n);
+      const show = parts.slice(0, 5).join(' · ') + (parts.length > 5 ? ' 等 ' + parts.length + ' 种' : '');
+      rows.splice(2, 0, ['📦 发货箱（已结算）', '+' + d.ship.total + ' 金'], ['　明细', show]);
+    }
     for(const r of rows){
       const line = document.createElement('div');
       line.className = 'arline';
@@ -191,6 +197,8 @@ function rollToNextMorning(faint){
   }
   dayRolled = true;
   sleepFx.day = clock.day;
+  /* P0：新的一天投递已经到日子的信件（镇长 / 妈妈 / 食谱） */
+  if(typeof mailDayStart === 'function') mailDayStart();
   dlog('[sleep] 第 ' + clock.day + ' 天 06:00 · 体力 ' + stamina + '/' + staminaMax +
               (faint ? '（强制昏睡）' : '（正常睡觉）'));
   /* 新的一天开始 → 自动存档（玩家睡着时保存最安全） */
@@ -213,6 +221,8 @@ function updateSleepFx(dt){
       sleepFx.t = 0;
       if(!sleepFx.summaryShown){
         sleepFx.summaryShown = true;
+        /* 发货箱在总结前结算，收入 / 明细直接出现在总结页 */
+        if(typeof shippingSettle === 'function') shippingSettle();
         daySumOpenPanel(buildDaySummary());   /* 黑屏里弹出当日总结，等玩家确认 */
       }
     }

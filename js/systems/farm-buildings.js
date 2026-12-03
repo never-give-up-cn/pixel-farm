@@ -84,7 +84,9 @@ function farmBuildingInteract(b){
       toast('发货箱：' + ((itemDef(slot.id) || {}).name || slot.id) + ' 不能卖');
       return true;
     }
-    if (typeof sellItem === 'function') sellItem(slot.id, slot.n);
+    /* P0：发货箱改为隔夜结算，睡醒后才到账 */
+    if (typeof shippingAdd === 'function') shippingAdd(slot.id, slot.n);
+    else if (typeof sellItem === 'function') sellItem(slot.id, slot.n);
     return true;
   }
 

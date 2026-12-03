@@ -1988,6 +1988,13 @@ CONFIG.TOWN_PLAN();
     }
   }
 
+  /* 5) P0：少数料理改成通过信件 / 电视学习，模拟原版的“学食谱”过程 */
+  const LEARN_BY_MAIL = ['pizza', 'cookies', 'pumpkin_pie', 'pancakes', 'ice_cream', 'cheese_cauliflower'];
+  for (const id of LEARN_BY_MAIL) {
+    const r = CONFIG.RECIPE.LIST.find(x => x.id === id);
+    if (r) r.unlock = { type: 'mail', id: id };
+  }
+
   CONFIG.DISH_DEBUG = { added, total: ANIM_RECIPES.length };
 })();
 

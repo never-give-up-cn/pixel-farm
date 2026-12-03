@@ -26,6 +26,7 @@ let outside = null;
 const BED = { x: 2, y: 3, w: 2, h: 2 };
 const STOVE = { x: 12, y: 3, w: 2, h: 1 };
 const TABLE = { x: 7, y: 3, w: 2, h: 1 };
+const TV = { x: 9, y: 3, w: 2, h: 1 };
 const DOOR = { x: 8, y: 10 };
 
 function inside(x, y, r) {
@@ -36,7 +37,7 @@ function solidAt(tx, ty) {
   /* 第 39 轮：农舍最里面的门格改成可走，走到门上就自动出门 */
   if (tx === DOOR.x && ty === DOOR.y) return false;
   if (tx < 1 || tx >= ROOM_W - 1 || ty < 3 || ty >= ROOM_H - 1) return true;
-  if (inside(tx, ty, BED) || inside(tx, ty, STOVE) || inside(tx, ty, TABLE)) return true;
+  if (inside(tx, ty, BED) || inside(tx, ty, STOVE) || inside(tx, ty, TABLE) || inside(tx, ty, TV)) return true;
   if (typeof roomFurnitureAt === 'function' && roomFurnitureAt(tx, ty)) return true;
   return false;
 }
@@ -129,6 +130,10 @@ function farmhouseInteract() {
     }
     return true;
   }
+  if (nearRect(TV, 50)) {
+    if (typeof tvOpenPanel === 'function') tvOpenPanel('weather');
+    return true;
+  }
   if (Math.hypot(player.x - (DOOR.x + 0.5) * 32, player.y - (DOOR.y + 0.2) * 32) <= 54) {
     exitFarmhouse();
     return true;
@@ -152,7 +157,7 @@ function farmhouseTileAt(px, py) {
 
 function indoorTileFree(tx, ty) {
   if (tx < 1 || tx >= ROOM_W - 1 || ty < 3 || ty >= ROOM_H - 1) return false;
-  if (inside(tx, ty, BED) || inside(tx, ty, STOVE) || inside(tx, ty, TABLE)) return false;
+  if (inside(tx, ty, BED) || inside(tx, ty, STOVE) || inside(tx, ty, TABLE) || inside(tx, ty, TV)) return false;
   if (typeof roomFurnitureAt === 'function' && roomFurnitureAt(tx, ty)) return false;
   return true;
 }
@@ -281,6 +286,17 @@ function drawFarmhouse(g) {
   g.fillStyle = '#4a4a4a'; g.fillRect(sx + 8, sy + 4, 48, 6);
   g.fillStyle = '#3a3a42'; g.fillRect(sx + 20, sy + 0, 24, 6);
   g.fillStyle = '#e07a2a'; g.fillRect(sx + 28, sy + 14, 8, 5);
+
+  /* 电视 */
+  const vx = ROOM_OX + TV.x * 32, vy = ROOM_OY + TV.y * 32;
+  g.fillStyle = '#5a4030'; g.fillRect(vx + 2, vy + 10, 60, 22);
+  g.fillStyle = '#3a2a1a'; g.fillRect(vx + 4, vy + 12, 56, 19);
+  g.fillStyle = '#1a2430'; g.fillRect(vx + 7, vy + 6, 40, 17);
+  g.fillStyle = '#3a5a7a'; g.fillRect(vx + 9, vy + 8, 36, 13);
+  g.fillStyle = '#6a8aa8'; g.fillRect(vx + 11, vy + 10, 12, 3);
+  g.fillStyle = '#c8a050'; g.fillRect(vx + 52, vy + 14, 4, 4);
+  g.fillStyle = '#8a8a8a'; g.fillRect(vx + 52, vy + 20, 4, 2);
+  g.fillStyle = '#8a8a8a'; g.fillRect(vx + 58, vy + 20, 2, 2);
 
   /* 桌子 */
   const tx2 = ROOM_OX + TABLE.x * 32, ty2 = ROOM_OY + TABLE.y * 32;

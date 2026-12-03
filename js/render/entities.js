@@ -10,6 +10,11 @@ function drawEntities(g, x0, y0, x1, y1){
   const onTown = (typeof isTownMap === 'function') ? isTownMap(currentMap) : (currentMap === 'valley');
   if(onFarm){
     list.push({y:(HOUSE_POS.y + HOUSE_POS.h)*TILE, f:()=>drawHouse(g, HOUSE_POS.x*TILE-cam.x, HOUSE_POS.y*TILE-cam.y)});
+    /* 农舍旁的信箱（P0）：有未读信时红旗竖起 */
+    if(typeof mailboxPos === 'function' && typeof drawMailbox === 'function'){
+      const mp = mailboxPos();
+      list.push({y:(mp.y + 0.9)*TILE, f:()=>drawMailbox(g, mp.x*TILE - cam.x, mp.y*TILE - cam.y)});
+    }
     /* 农场 → 小镇入口方向牌 */
     if(typeof drawDirectionSign === 'function' && typeof FARM !== 'undefined'){
       const cx = (CONFIG.TOWN.CONNECTOR_X + 2)*TILE - cam.x;

@@ -172,7 +172,10 @@ function serializeState(){
     vs: visitSerialize(),
     museum: (typeof museumSerialize === 'function') ? museumSerialize() : [],
     hm: (typeof worldDailySerialize === 'function') ? worldDailySerialize() : [],
-    sec: (typeof worldSecretSerialize === 'function') ? worldSecretSerialize() : null
+    sec: (typeof worldSecretSerialize === 'function') ? worldSecretSerialize() : null,
+    /* P0：信箱 / 电视 / 食谱学习 + 发货箱隔夜队列 */
+    mail: (typeof mailSerialize === 'function') ? mailSerialize() : null,
+    ship: (typeof shippingSerialize === 'function') ? shippingSerialize() : null
   };
   if(_worldMap !== 'valley' && typeof worldUseArrays === 'function') worldUseArrays(_worldMap);
   return out;
@@ -477,6 +480,10 @@ function deserializeState(d){
                                             : CONFIG.QUALITY.SOIL.START;
     visitDeserialize(d.vs);
     if(typeof museumDeserialize === 'function') museumDeserialize(d.museum);
+    /* P0：信箱 / 电视 / 发货箱（老存档没这些字段 → 空状态） */
+    if(typeof mailDeserialize === 'function') mailDeserialize(d.mail);
+    if(typeof shippingDeserialize === 'function') shippingDeserialize(d.ship);
+    if(typeof mailDayStart === 'function') mailDayStart(true);
     held = null;
     cancelFishing(true);                       /* 读档时先收竿，不从旧状态接着钓 */
     /* 第 21 轮：图鉴只在背包打开且正停在图鉴页时重建（懒渲染）；
@@ -729,6 +736,8 @@ function newGame(farmId){
   festivalResetState();                         /* 新游戏：清空节日状态 / 横幅 / 环境音 */
   statsResetState();                            /* 第 18 轮：统计从 0 开始（第 1 天算 1 天） */
   achResetState();                              /* 第 18 轮：成就全部重新解锁 */
+  if(typeof mailResetState === 'function') mailResetState();       /* P0：信箱 / 电视 / 食谱 */
+  if(typeof shippingResetState === 'function') shippingResetState(); /* P0：发货箱队列 */
   makerResetState();                            /* 第 19 轮：关闭加工台面板 / 清空食用次数 */
   endgameResetState();                          /* 第 20 轮：重置雇工 / 乌鸦记录 / 评级面板 / 结算标记 */
   tipsResetState();                             /* 第 21 轮：教学提示重新变成"未读" */

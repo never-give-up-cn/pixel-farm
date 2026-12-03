@@ -52,6 +52,11 @@ function recipeUnlockInfo(r){
     const a = CONFIG.ACHIEVEMENT.LIST[i];
     return {ok: achHasUnlocked(i), text:'成就「' + (a ? a.name : u.id) + '」'};
   }
+  if(u.type === 'mail'){
+    let known = false;
+    try{ known = (typeof mailRecipeKnown === 'function') && mailRecipeKnown(u.id); }catch(e){ known = false; }
+    return {ok: known, text:'通过信件 / 电视学会'};
+  }
   return {ok:true, text:''};
 }
 function recipeUnlocked(r){ return recipeUnlockInfo(r).ok; }

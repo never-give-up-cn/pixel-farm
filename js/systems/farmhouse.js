@@ -78,7 +78,7 @@ function enterFarmhouse() {
   player.moving = false;
   player.vx = player.vy = 0;
   if (typeof clearWalkKeys === 'function') clearWalkKeys();
-  toast('进入农舍 · 走到床边按 E 睡觉 · 走到门口自动出去');
+  toast('进入农舍 · 床边按 E 睡觉 · 电视按 E 看天气 / 学做菜 · 走到门口自动出去');
   playSfx(420, 'triangle', 0.08, CONFIG.AUDIO.VOLUME * 0.6);
   return true;
 }

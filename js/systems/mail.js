@@ -420,8 +420,15 @@ if(tvTabsEl){
   }
 }
 window.addEventListener('keydown', e=>{
-  if(mailOpen && (e.code === 'Escape' || e.code === 'KeyE')){ e.preventDefault(); mailClosePanel(); }
-  else if(tvOpen && (e.code === 'Escape' || e.code === 'KeyE')){ e.preventDefault(); tvClosePanel(); }
+  if(mailOpen && (e.code === 'Escape' || e.code === 'KeyE')){
+    e.preventDefault();
+    e.stopImmediatePropagation();   /* 不要让 input.js 再把 Esc 当成系统菜单 */
+    mailClosePanel();
+  }else if(tvOpen && (e.code === 'Escape' || e.code === 'KeyE')){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    tvClosePanel();
+  }
 });
 
 Object.assign(window, {

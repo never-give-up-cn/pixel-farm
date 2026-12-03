@@ -12,8 +12,7 @@ window.renderMs = 0;                  /* 最近一帧的渲染耗时（毫秒，
 
 function update(dt){
   if(window.mineActive){ updateMine(dt); return; }   /* 矿井模式：接管更新，农场世界冻结 */
-  if(window.mailOpen || window.tvOpen) return;       /* P0：信箱 / 电视面板打开时世界冻结 */
-  if(window.farmhouseActive && sleepFx.phase === 'none'){
+  if(window.mailOpen || window.tvOpen || window.houseOpen) return;   /* P0/P1：信箱 / 电视 / 农舍改建面板打开时世界冻结 */  if(window.farmhouseActive && sleepFx.phase === 'none'){
     animTime += dt;
     if(npcOpen){ updateNpcDialog(dt); return; }   /* 室内对话：只推进打字机，不移动 */
     updateClock(dt);                 /* 室内时间照常走，灶台会推进 */

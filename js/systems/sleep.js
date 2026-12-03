@@ -209,6 +209,7 @@ function rollToNextMorning(faint){
   npcDayStart();                       /* 居民：新的天 → 今天谁过生日 */
   if(typeof marriageDayStart === 'function') marriageDayStart();   /* 婚礼到期 → 配偶入住 */
   if(typeof foodBuffClear === 'function') foodBuffClear();         /* 料理增益只持续一天 */
+  if(typeof houseDayStart === 'function') houseDayStart();         /* P1：孩子成长 / 地窖面板跨天 */
   ratingCheck();                       /* 第 20 轮：每天早上重新评估农场星级 */
 }
 /* 睡觉流程推进（接管整个 update） */

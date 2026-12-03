@@ -38,6 +38,7 @@ function solidAt(tx, ty) {
   if (tx === DOOR.x && ty === DOOR.y) return false;
   if (tx < 1 || tx >= ROOM_W - 1 || ty < 3 || ty >= ROOM_H - 1) return true;
   if (inside(tx, ty, BED) || inside(tx, ty, STOVE) || inside(tx, ty, TABLE) || inside(tx, ty, TV)) return true;
+  if (typeof houseSolidAt === 'function' && houseSolidAt(tx, ty)) return true;
   if (typeof roomFurnitureAt === 'function' && roomFurnitureAt(tx, ty)) return true;
   return false;
 }
@@ -134,6 +135,8 @@ function farmhouseInteract() {
     if (typeof tvOpenPanel === 'function') tvOpenPanel('weather');
     return true;
   }
+  /* P1：冰箱 / 育儿室 / 地窖 / 桌边的农舍改建目录 */
+  if (typeof houseFarmhouseInteract === 'function' && houseFarmhouseInteract()) return true;
   if (Math.hypot(player.x - (DOOR.x + 0.5) * 32, player.y - (DOOR.y + 0.2) * 32) <= 54) {
     exitFarmhouse();
     return true;
@@ -158,6 +161,7 @@ function farmhouseTileAt(px, py) {
 function indoorTileFree(tx, ty) {
   if (tx < 1 || tx >= ROOM_W - 1 || ty < 3 || ty >= ROOM_H - 1) return false;
   if (inside(tx, ty, BED) || inside(tx, ty, STOVE) || inside(tx, ty, TABLE) || inside(tx, ty, TV)) return false;
+  if (typeof houseSolidAt === 'function' && houseSolidAt(tx, ty)) return false;
   if (typeof roomFurnitureAt === 'function' && roomFurnitureAt(tx, ty)) return false;
   return true;
 }
@@ -337,6 +341,9 @@ function drawFarmhouse(g) {
       g.restore();
     }
   }
+
+  /* P1：农舍升级后的冰箱 / 婴儿床 / 地窖门 / 孩子 */
+  if (typeof drawHouseUpgrades === 'function') drawHouseUpgrades(g, ROOM_OX, ROOM_OY);
 
   /* 室内装修预览 */
   if (window.indoorDecor && typeof mouse !== 'undefined' && mouse.inside && typeof decorItem === 'function') {

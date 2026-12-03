@@ -479,10 +479,11 @@ function buildChestGrid(){
 /* 把木箱和背包的内容刷到格子上 */
 function refreshChestGrid(){
   const isBox = !!(openChest && openChest.type === 'autobox');
-  if(chestTitle) chestTitle.textContent = isBox ? '自动采集箱' : '木箱';   /* 第 20 轮 */
+  const isFridge = !!(openChest && openChest.type === 'fridge');
+  if(chestTitle) chestTitle.textContent = isBox ? '自动采集箱' : (isFridge ? '冰箱' : '木箱');   /* 第 20 轮 */
   const cap = (openChest && openChest.slots) ? openChest.slots.length : CONFIG.BUILD.CHEST_SLOTS;
   if(chestInfo) chestInfo.textContent = openChest
-    ? ('已用 ' + chestUsed() + '/' + cap + ' 格' + (isBox ? ' · 每天早上自动收货' : ''))
+    ? ('已用 ' + chestUsed() + '/' + cap + ' 格' + (isBox ? ' · 每天早上自动收货' : (isFridge ? ' · 农舍厨房扩建' : '')))
     : '';
   const fill = (grid, arr) => {
     if(!grid || !grid.children) return;

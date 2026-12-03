@@ -825,6 +825,24 @@
   #tvTabs .tab.on{border-color:#ffd76a;color:#ffd76a;background:#2a3550}
   #tvBody{min-height:180px;white-space:pre-line;font-size:12.5px;color:#d8e6fa;
     background:rgba(8,10,16,.45);border:1px solid #2c3a4e;padding:10px 12px;line-height:1.7}
+  /* ---------- 农舍改建：升级 / 孩子 / 地窖 ---------- */
+  #house{position:fixed;inset:0;z-index:54;display:none;align-items:center;justify-content:center;
+    font:13px/1.7 Consolas,"Microsoft YaHei","PingFang SC",monospace;color:#cfe3ff}
+  #house.open{display:flex}
+  #house.open #housePanel{animation:panelIn .2s cubic-bezier(.2,.9,.3,1.15)}
+  #house.closing #housePanel{animation:panelOut .2s ease-in forwards}
+  #house.closing{display:flex}
+  #houseMask{position:absolute;inset:0;background:rgba(4,6,10,.7)}
+  #housePanel{position:relative;width:600px;max-width:94vw;padding:14px 16px 12px}
+  #houseHead{display:flex;align-items:center;gap:8px;font-size:16px;color:#ffd76a;margin-bottom:3px}
+  #houseSub{font-size:11px;color:#8fa3bd;margin-bottom:9px}
+  #houseBody{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto}
+  .houseRow{padding:7px 10px;gap:8px}
+  .houseKey{font-size:12.5px;color:#e8f0ff;white-space:nowrap}
+  .houseVal{flex:1;min-width:0;font-size:11.5px;color:#9fb4cf;text-align:left}
+  .houseBtn{flex:0 0 auto;font-size:11.5px;padding:3px 8px}
+  .houseEmpty{padding:10px;color:#7f92ad;font-size:12px}
+  #houseBtns{display:flex;justify-content:flex-end;margin-top:9px}
   /* ---------- 第 19 轮：加工台面板（复用 .panel 视觉，只追加不改旧规则） ---------- */
   #maker.open #makerPanel{animation:panelIn .2s cubic-bezier(.2,.9,.3,1.15)}
   #maker.closing #makerPanel{animation:panelOut .2s ease-in forwards}
@@ -1581,6 +1599,19 @@
     <div id="tvBody"></div>
     <div id="tvBtns">
       <button class="mbtn" id="tvClose">关掉电视（Esc）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 农舍改建：桌边按 E 打开 -->
+<div id="house">
+  <div id="houseMask"></div>
+  <div id="housePanel" class="panel">
+    <div id="houseHead"><span>🏠</span><span>农舍改建</span></div>
+    <div id="houseSub"></div>
+    <div id="houseBody"></div>
+    <div id="houseBtns">
+      <button class="mbtn" id="houseClose">关闭（Esc）</button>
     </div>
   </div>
 </div>

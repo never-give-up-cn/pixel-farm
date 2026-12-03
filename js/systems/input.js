@@ -29,6 +29,10 @@ window.addEventListener('keydown', e=>{
     if(!e.repeat && (k === 'escape' || k === 'e')) tvClosePanel();
     return;
   }
+  if(window.houseOpen){
+    if(!e.repeat && (k === 'escape' || k === 'e')) houseClosePanel();
+    return;
+  }
   /* 农舍室内：只处理 Esc / E，移动由 updateFarmhouse 读 keys */
   if(window.farmhouseActive){
     if(k === 'h'){ if(!e.repeat) toggleIndoorDecor(); return; }

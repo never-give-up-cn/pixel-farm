@@ -253,6 +253,21 @@ function drawMachine(g,type,x,y,b){
     g.fillStyle = '#6a6a52'; g.fillRect(x+10,y+14,20,18);
     g.fillStyle = '#3a3a2a'; g.fillRect(x+15,y+5,10,7);
     g.fillStyle = '#8a7a3a'; g.fillRect(x+17,y+22,6,5);
+  }else if(type === 'furnace'){
+    g.fillStyle = '#4a4038'; g.fillRect(x+6,y+8,28,28);
+    g.fillStyle = '#6a5a4a'; g.fillRect(x+8,y+10,24,24);
+    g.fillStyle = '#2a2018'; g.fillRect(x+12,y+18,16,12);
+    g.fillStyle = '#e07a2a'; g.fillRect(x+14,y+22,12,7);
+    g.fillStyle = '#f0c050'; g.fillRect(x+17,y+24,6,4);
+    g.fillStyle = '#8a8a9a'; g.fillRect(x+19,y+3,4,8);
+    g.fillStyle = 'rgba(120,120,130,.5)'; g.fillRect(x+20,y+0,2,4);
+  }else if(type === 'seed_maker'){
+    g.fillStyle = '#5a6a4a'; g.fillRect(x+7,y+12,26,24);
+    g.fillStyle = '#7a8a5a'; g.fillRect(x+9,y+14,22,20);
+    g.fillStyle = '#3a4a2a'; g.fillRect(x+13,y+8,14,6);
+    g.fillStyle = '#c8b070'; g.fillRect(x+13,y+22,14,8);
+    g.fillStyle = '#6a9a3a'; g.fillRect(x+17,y+24,6,4);
+    g.fillStyle = '#d8c880'; g.fillRect(x+22,y+17,3,3);
   }else{
     g.fillStyle = '#8a5a2b'; g.fillRect(x+8,y+12,24,18);
   }

@@ -56,7 +56,11 @@ function interactFixture(f){
   }
   if(f.type === 'jukebox' && typeof jukeboxPlay === 'function') return jukeboxPlay();
   if((f.type === 'medcab' || f.type === 'clinic_bed') && typeof clinicTreat === 'function') return clinicTreat();
-  if(f.type === 'anvil' && typeof upgradeToolAtAnvil === 'function') return upgradeToolAtAnvil();
+  if(f.type === 'anvil'){
+    if(typeof craftingAnvilInteract === 'function' && craftingAnvilInteract()) return true;
+    if(typeof upgradeToolAtAnvil === 'function') return upgradeToolAtAnvil();
+    return true;
+  }
   const txt = decorText(f.npc, f.type);
   toast(txt || '看起来没什么特别的');
   return true;

@@ -92,6 +92,7 @@ import './systems/festival.js';
 import './systems/festival-game.js';
 import './systems/stats.js';
 import './systems/maker.js';
+import './systems/crafting.js';
 import './systems/endgame.js';
 import './boot.js';
 import './debug.js';

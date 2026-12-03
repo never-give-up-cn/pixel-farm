@@ -457,6 +457,7 @@ function openMineChest() {
   mine.chest = null;
   if (typeof changeGold === 'function') changeGold(loot.gold);
   dropItem(loot.item, loot.n);
+  dropItem('geode', 1);
   const d = (typeof itemDef === 'function') ? itemDef(loot.item) : null;
   burst(c.x, c.y, '#ffd76a', 18);
   if (typeof toast === 'function') {
@@ -632,6 +633,7 @@ export function mineUseBomb() {
   burst(p.tx, p.ty, '#ff9040', 26);
   if (typeof playSfx === 'function') playSfx(90, 'sawtooth', 0.22, 0.7);
   if (broke) maybeRevealLadder(broke.x, broke.y, 0.2);
+  if (cleared > 0 && typeof craftingMaybeGeode === 'function') craftingMaybeGeode(0.05);
   checkLadderAfterKill();
   if (typeof toast === 'function') toast('💣 炸弹！清理 ' + cleared + ' 处矿岩，炸伤 ' + hurtMon + ' 只怪物');
   return true;
@@ -731,6 +733,7 @@ function resolveAttack() {
     burst(t.x, t.y, '#b8b0a0', 8);
     if (typeof skillAdd === 'function') skillAdd('mining', 4);
     playSfx(150, 'square', 0.05, 0.4);
+    if (typeof craftingMaybeGeode === 'function') craftingMaybeGeode(0.08);
     maybeRevealLadder(t.x, t.y, 0.12);
     return;
   }

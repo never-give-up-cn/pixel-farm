@@ -13,12 +13,14 @@ const npcState = {
   gift:   {},   /* id → 上次送礼时的天数（跨天自动失效 → 实现"每天一次"） */
   unlock: {},   /* id → 1 = 已经发过「朋友」档的解锁福利 */
   lootDay:{},   /* 第 25 轮：id → 上次开他箱子时的「周序号」（一周只能开一次） */
+  events: {},   /* P1：id:心数 → 1 = 已看过爱心事件 */
   bonusDay: -1, /* 老板娘加购计数所属的天 */
   bonusUsed: 0  /* 老板娘当天已加购的件数 */
 };
 /* 把 NPC 状态复位（新游戏 / 读档前） */
 function npcResetState(){
   npcState.aff = {}; npcState.gift = {}; npcState.unlock = {}; npcState.lootDay = {};
+  npcState.events = {};
   npcState.bonusDay = -1; npcState.bonusUsed = 0;
   for(const d of CONFIG.NPC.LIST){
     npcState.aff[d.id] = 0;

@@ -25,6 +25,11 @@ function npcOpenDialog(d){
   if(npcAsleepHere(d)){ toast(d.name + '睡得正香，别吵醒他'); return false; }
   /* 上次跨档时背包满了、福利没发出去的，再见面时补发（尤其是邻家女孩的稀有种子） */
   npcSyncUnlocks();
+  /* P1：达到新的心数且事件没看过 → 先播爱心事件，再回到普通闲聊 */
+  if(typeof heartEventPick === 'function' && typeof heartEventStart === 'function'){
+    const ev = heartEventPick(d.id);
+    if(ev && heartEventStart(d, ev)) return true;
+  }
   npcDlg.id = d.id;
   let lines = npcPickLines(d);
   if (typeof marriageDialogLine === 'function') {
@@ -52,8 +57,11 @@ function npcOpenDialog(d){
 }
 function npcCloseDialog(){
   if(!npcOpen) return false;
+  /* P1：爱心事件在关闭时结算（记已看 + 发小礼物） */
+  if(npcDlg.event && typeof heartEventFinish === 'function') heartEventFinish();
   npcOpen = false;
   npcDlg.id = null; npcDlg.lines = []; npcDlg.typing = false;
+  npcDlg.event = null; npcDlg.choices = null;
   if(packMode === 'gift'){ packMode = 'normal'; giftTarget = null; }
   if(packEl) packEl.classList.remove('gift');
   setPanelOpen(npcEl, false);
@@ -65,6 +73,11 @@ function npcAdvance(){
   const t = npcDlg.lines[npcDlg.idx] || '';
   if(npcDlg.typing){
     npcDlg.shown = t.length; npcDlg.typing = false;
+    renderNpcDialog();
+    return true;
+  }
+  /* 爱心事件最后一句看完后，先等玩家做出选择 */
+  if(npcDlg.choices && npcDlg.choices.length && npcDlg.idx >= npcDlg.lines.length - 1){
     renderNpcDialog();
     return true;
   }
@@ -125,7 +138,17 @@ function renderNpcDialog(){
     else if(marriageState.dating.indexOf(d.id) >= 0) tierName = '恋人';
   }
   if(npcTierEl) npcTierEl.textContent = tierName;
-  if(npcAffEl)  npcAffEl.textContent  = '好感 ' + aff + '/' + CONFIG.NPC.AFF_MAX;
+  if(npcAffEl) npcAffEl.textContent = '好感 ' + aff + '/' + CONFIG.NPC.AFF_MAX;
+  if(npcHeartsEl){
+    if(typeof heartEventCount === 'function'){
+      const seen = heartEventCount(d.id);
+      let hs = '';
+      for(let i = 0; i < HEART_STEPS.length; i++) hs += (i < seen ? '❤' : '♡');
+      npcHeartsEl.textContent = '爱心事件 ' + hs + '  ' + seen + '/' + HEART_STEPS.length;
+    }else{
+      npcHeartsEl.textContent = '';
+    }
+  }
   if(npcBarFill) npcBarFill.style.width = (aff / CONFIG.NPC.AFF_MAX * 100).toFixed(1) + '%';
   /* 第 25 轮：状态提示行（「老板娘 · 好感 62 · 营业中（19:00 关店）」） */
   let stat = npcStatusLine(d);
@@ -142,18 +165,44 @@ function renderNpcDialog(){
   npcUpdateText();
   const more = npcDlg.idx < npcDlg.lines.length - 1;
   const done = !npcDlg.typing && !more;
+  const eventOn = !!npcDlg.event;
+  const showChoices = !!(eventOn && npcDlg.choices && npcDlg.choices.length &&
+                         !npcDlg.typing && !more);
+  /* 爱心事件的末尾选项 */
+  if(npcChoicesEl){
+    npcChoicesEl.innerHTML = '';
+    if(showChoices){
+      npcDlg.choices.forEach((c, i)=>{
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'npcChoice';
+        b.textContent = c.text;
+        b.addEventListener('click', ()=>{
+          if(typeof heartEventChoose === 'function') heartEventChoose(i);
+          if(typeof ensureAudio === 'function') ensureAudio();
+        });
+        npcChoicesEl.appendChild(b);
+      });
+    }
+  }
   if(npcNextBtn){
-    npcNextBtn.textContent = npcDlg.typing ? '跳过（E）' : (more ? '继续（E）' : '结束（E）');
-    npcNextBtn.classList.remove('off');
-    npcNextBtn.disabled = false;
+    if(showChoices){
+      npcNextBtn.textContent = '请选择…';
+      npcNextBtn.classList.add('off');
+      npcNextBtn.disabled = true;
+    }else{
+      npcNextBtn.textContent = npcDlg.typing ? '跳过（E）' : (more ? '继续（E）' : '结束（E）');
+      npcNextBtn.classList.remove('off');
+      npcNextBtn.disabled = false;
+    }
   }
   const gifted = npcGiftedToday(d.id);
   if(npcGiftBtn){
-    npcGiftBtn.textContent = gifted ? '今天已送过礼' : '送礼物';
-    npcGiftBtn.classList.toggle('off', !done || gifted);
-    npcGiftBtn.disabled = !done || gifted;      /* 说完了才能送 */
+    npcGiftBtn.textContent = eventOn ? '事件中' : (gifted ? '今天已送过礼' : '送礼物');
+    npcGiftBtn.classList.toggle('off', eventOn || !done || gifted);
+    npcGiftBtn.disabled = eventOn || !done || gifted;      /* 说完了才能送 */
   }
-  const rom = (typeof marriageActionInfo === 'function') ? marriageActionInfo(d.id) : null;
+  const rom = (!eventOn && typeof marriageActionInfo === 'function') ? marriageActionInfo(d.id) : null;
   if(npcRomanceBtn){
     npcRomanceBtn.style.display = rom ? '' : 'none';
     if(rom){
@@ -163,7 +212,7 @@ function renderNpcDialog(){
     }
   }
   if(npcQiBtn){
-    const showQi = (d.id === 'mr_qi');
+    const showQi = (d.id === 'mr_qi') && !eventOn;
     npcQiBtn.style.display = showQi ? '' : 'none';
     if(showQi){
       npcQiBtn.classList.toggle('off', !done);
@@ -171,9 +220,15 @@ function renderNpcDialog(){
     }
   }
   if(npcFootEl){
-    npcFootEl.textContent = done
-      ? '说完了 · E / 空格 结束对话　·　可以送礼物提升好感（每人每天一次）'
-      : 'E / 空格：没打完就整句显示，打完了就下一句 · Esc 结束对话';
+    if(eventOn){
+      npcFootEl.textContent = showChoices
+        ? '❤ 爱心事件 · 点击下方选择你的回答'
+        : '❤ 爱心事件 · E / 空格继续（Esc 也可以直接结束）';
+    }else{
+      npcFootEl.textContent = done
+        ? '说完了 · E / 空格 结束对话　·　可以送礼物提升好感（每人每天一次）'
+        : 'E / 空格：没打完就整句显示，打完了就下一句 · Esc 结束对话';
+    }
   }
 }
 if(npcNextBtn) npcNextBtn.addEventListener('click', ()=>{ npcAdvance(); ensureAudio(); });

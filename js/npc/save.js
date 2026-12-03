@@ -4,6 +4,7 @@
 /* --- 存档（紧凑结构） --- */
 function npcSerialize(){
   const aff = {}, gift = {}, unl = {}, loot = {};
+  const ev = [];
   for(const d of CONFIG.NPC.LIST){
     aff[d.id]  = npcAff(d.id);
     gift[d.id] = (npcState.gift[d.id] | 0);
@@ -11,7 +12,8 @@ function npcSerialize(){
     const lw = npcState.lootDay[d.id] | 0;             /* 第 25 轮：开过箱子的周数 */
     if(lw > 0) loot[d.id] = lw;
   }
-  return {aff:aff, gift:gift, unl:unl, loot:loot, bd:npcState.bonusDay, bu:npcState.bonusUsed};
+  for(const k in (npcState.events || {})) if(npcState.events[k]) ev.push(k);
+  return {aff:aff, gift:gift, unl:unl, loot:loot, bd:npcState.bonusDay, bu:npcState.bonusUsed, ev:ev};
 }
 function npcDeserialize(o){
   npcResetState();
@@ -28,6 +30,8 @@ function npcDeserialize(o){
   }
   if(typeof o.bd === 'number') npcState.bonusDay = o.bd | 0;
   if(typeof o.bu === 'number') npcState.bonusUsed = Math.max(0, o.bu | 0);
+  if(Array.isArray(o.ev))
+    for(const k of o.ev){ if(typeof k === 'string' && k.indexOf(':') > 0) npcState.events[k] = 1; }
   npcSyncUnlocks();
   return true;
 }

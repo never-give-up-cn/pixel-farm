@@ -68,6 +68,7 @@ import './npc/shop-hours.js';
 import './npc/schedule.js';
 import './npc/birthday.js';
 import './npc/dialog.js';
+import './npc/hearts.js';
 import './npc/gift.js';
 import './npc/visit.js';
 import './npc/perks.js';
